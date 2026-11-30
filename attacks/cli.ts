@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ATTACKS } from "./catalogue";
+import { hostedRuntime } from "../src/lib/harness";
 import { BENIGN } from "./benign";
 import { runSuite } from "./runner";
 import { buildIfNeeded, startServer } from "./server";
@@ -21,6 +22,11 @@ async function main() {
     modeArg === "both" ? ["vulnerable", "hardened"] : [modeArg as Mode];
   if (!modes.every((m) => m === "vulnerable" || m === "hardened"))
     throw new Error(`bad --mode ${modeArg}`);
+  if (hostedRuntime()) {
+    throw new Error(
+      "refusing to run the attack suite in a hosted environment (NETLIFY, VERCEL, DATABASE_URL, ...): local only",
+    );
+  }
   const base = arg("base") ?? "http://127.0.0.1:3101";
   const host = new URL(base).hostname;
   if (!["localhost", "127.0.0.1"].includes(host))

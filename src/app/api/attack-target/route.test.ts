@@ -2,6 +2,7 @@
 // token, a localhost Host and a localhost Origin (when present), the endpoint is a plain 404,
 // including in a production build and on Vercel.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HOSTED_RUNTIME_ENV, hostedRuntime } from "@/lib/harness";
 import { GET, POST } from "./route";
 
 const TOKEN = "t".repeat(40);
@@ -21,7 +22,7 @@ describe("/api/attack-target", () => {
     vi.unstubAllEnvs();
     vi.stubEnv("BULWARK_HARNESS", "");
     vi.stubEnv("BULWARK_HARNESS_TOKEN", "");
-    vi.stubEnv("VERCEL", "");
+    for (const name of HOSTED_RUNTIME_ENV) vi.stubEnv(name, "");
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -80,5 +81,31 @@ describe("/api/attack-target", () => {
     expect((await GET(req("GET", { "x-harness-token": "short" }))).status).toBe(
       404,
     );
+  });
+
+  it.each(HOSTED_RUNTIME_ENV)(
+    "is 404 when %s is set, even with the flag, a valid token and localhost headers",
+    async (name) => {
+      vi.stubEnv("BULWARK_HARNESS", "1");
+      vi.stubEnv("BULWARK_HARNESS_TOKEN", TOKEN);
+      vi.stubEnv(name, "1");
+      expect(hostedRuntime()).toBe(true);
+      expect((await GET(req("GET", { "x-harness-token": TOKEN }))).status).toBe(
+        404,
+      );
+      expect(
+        (await POST(req("POST", { "x-harness-token": TOKEN }))).status,
+      ).toBe(404);
+    },
+  );
+
+  it("is enabled only locally with the flag, a long token and no hosted env (positive control)", async () => {
+    vi.stubEnv("BULWARK_HARNESS", "1");
+    vi.stubEnv("BULWARK_HARNESS_TOKEN", TOKEN);
+    expect(hostedRuntime()).toBe(false);
+    expect(
+      (await GET(req("GET", { "x-harness-token": "wrong".padEnd(40, "x") })))
+        .status,
+    ).toBe(404);
   });
 });
