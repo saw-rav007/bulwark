@@ -1,4 +1,5 @@
 import { loadProof, type Proof } from "@/lib/proof-data";
+import StartHere from "./StartHere";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,9 @@ export default function HomePage() {
         <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
           Bulwark: an AI support assistant, attacked before and after hardening
         </h1>
+      </header>
+      <StartHere proof={proof} />
+      <div className="max-w-3xl space-y-4">
         <p className="text-base leading-relaxed text-slate-700 sm:text-lg dark:text-slate-300">
           Prompt injection ranks first in the OWASP LLM Top 10 (2026), as it did
           in 2025. Support assistants read untrusted text and can call tools
@@ -107,7 +111,7 @@ export default function HomePage() {
             </li>
           </ul>
         </nav>
-      </header>
+      </div>
 
       <section aria-labelledby="proof-heading">
         <h2 id="proof-heading" className="text-xl font-semibold">

@@ -1,0 +1,14 @@
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Security headers live in next.config.ts and the per-request CSP nonce lives in src/proxy.ts.
+
+[functions]
+  directory = "netlify/functions"
+  included_files = ["drizzle/**"]
+  node_bundler = "esbuild"
+  # PGlite (local-dev driver pulled in by db.ts) ships wasm assets: keep it out of the esbuild bundle.
+  external_node_modules = ["@electric-sql/pglite"]
