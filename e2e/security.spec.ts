@@ -142,6 +142,8 @@ test("security headers and nonce CSP are present", async ({
   expect(csp).toContain("connect-src 'self'");
   expect(h["strict-transport-security"]).toContain("max-age=");
   expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["cross-origin-opener-policy"]).toBe("same-origin");
+  expect(h["cross-origin-resource-policy"]).toBe("same-origin");
   expect(h["referrer-policy"]).toBeTruthy();
   expect(h["permissions-policy"]).toBeTruthy();
   await page.goto("/");

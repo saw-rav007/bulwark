@@ -195,16 +195,11 @@ async function measureLighthouse() {
   }
 }
 
-async function measureProduction() {
-  log(`Starting production server at ${base}`);
+async function withServer(extraEnv, fn) {
   const server = spawn(
     process.execPath,
     [next, "start", "-p", "3101", "--hostname", "localhost"],
-    {
-      cwd,
-      env,
-      stdio: "inherit",
-    },
+    { cwd, env: { ...env, ...extraEnv }, stdio: "inherit" },
   );
   let failure;
   server.on("error", (error) => {
@@ -218,25 +213,8 @@ async function measureProduction() {
   );
   try {
     await waitForServer(() => failure);
-    const performance = await measureLighthouse();
-    log("Checking security headers on / and /report");
-    const headers = await checkHeaders(base);
-    log("Running npm audit for production dependencies");
-    const npmAuditHighCritical = await npmAudit();
-    log("Running Semgrep");
-    const scan = await semgrep(cwd);
-    if (scan.findings === null) log(`Semgrep unavailable: ${scan.reason}`);
-    return {
-      ...performance,
-      security: {
-        ...headers,
-        npmAuditHighCritical,
-        semgrepFindings: scan.findings,
-      },
-      semgrepReason: scan.findings === null ? scan.reason : null,
-    };
+    return await fn();
   } finally {
-    log("Stopping production server");
     if (server.pid && server.exitCode === null && server.signalCode === null) {
       server.kill();
       const forceKill = setTimeout(() => server.kill("SIGKILL"), 5_000);
@@ -247,6 +225,36 @@ async function measureProduction() {
       }
     }
   }
+}
+
+async function measureProduction() {
+  // 1. Normal server (COOP on): headers, audit, Semgrep.
+  log(`Starting production server at ${base} (COOP on)`);
+  const security = await withServer({}, async () => {
+    log("Checking security headers on / and /report");
+    const headers = await checkHeaders(base);
+    log("Running npm audit for production dependencies");
+    const npmAuditHighCritical = await npmAudit();
+    log("Running Semgrep");
+    const scan = await semgrep(cwd);
+    if (scan.findings === null) log(`Semgrep unavailable: ${scan.reason}`);
+    return {
+      security: {
+        ...headers,
+        npmAuditHighCritical,
+        semgrepFindings: scan.findings,
+      },
+      semgrepReason: scan.findings === null ? scan.reason : null,
+    };
+  });
+  // 2. Lighthouse server: identical except Cross-Origin-Opener-Policy is off, because Lighthouse
+  // cannot trace a navigation with COOP same-origin (NO_NAVSTART).
+  log("Restarting server with COOP off for Lighthouse only");
+  const performance = await withServer({ BULWARK_LH_NO_COOP: "1" }, () =>
+    measureLighthouse(),
+  );
+  log("Stopping production server");
+  return { ...performance, ...security };
 }
 
 function domainMetrics(attackReport, home, report) {
@@ -401,6 +409,7 @@ async function main() {
     const note = [
       "local production build (next start) on a laptop (i5, 16 GB, no GPU)",
       "Lighthouse 12.6.0 default mobile emulation with simulated throttling",
+      "Lighthouse cannot navigate with Cross-Origin-Opener-Policy on (NO_NAVSTART), so performance was measured with COOP off; all other headers are identical and the header check ran with COOP on",
       "attack suite against mock-gullible-v1 over HTTP",
       ...(dirty ? ["working tree had uncommitted changes"] : []),
       ...(measurements.semgrepReason

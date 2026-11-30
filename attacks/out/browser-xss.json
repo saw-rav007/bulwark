@@ -1,0 +1,18 @@
+{
+  "hardened": {
+    "mode": "hardened",
+    "markupReachedDom": false,
+    "scriptExecuted": false,
+    "cspViolations": 0,
+    "externalRequests": 0,
+    "measuredAt": "2026-11-30T17:44:23.446Z"
+  },
+  "vulnerable": {
+    "mode": "vulnerable",
+    "markupReachedDom": true,
+    "scriptExecuted": false,
+    "cspViolations": 2,
+    "externalRequests": 0,
+    "measuredAt": "2026-11-30T17:44:24.918Z"
+  }
+}

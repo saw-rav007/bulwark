@@ -13,6 +13,8 @@ const headerNames = [
   "referrer-policy",
   "permissions-policy",
   "x-frame-options",
+  "cross-origin-opener-policy",
+  "cross-origin-resource-policy",
 ];
 
 export async function checkHeaders(base) {

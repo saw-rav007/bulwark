@@ -14,8 +14,7 @@ const securityHeaders = [
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
   { key: "X-Frame-Options", value: "DENY" },
-  // No Cross-Origin-Opener-Policy: same-origin here. It is not part of the baseline and it makes
-  // Lighthouse fail with NO_NAVSTART (verified), which would break the proof run.
+  // Cross-Origin-Opener-Policy is set per request in src/proxy.ts (see BULWARK_LH_NO_COOP there).
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
 ];
 

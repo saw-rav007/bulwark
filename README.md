@@ -15,7 +15,7 @@ automated suite, before and after hardening.
 - **Harbor Help**: a support assistant that can search a knowledge base, look up orders, issue refunds
   and send emails (refunds and emails are rows in an outbox table; nothing is really sent).
 - **Two modes of the same code path**: `vulnerable` (a typical first implementation, kept on purpose as
-  a demo setting) and `hardened` (13 named controls on). The diff between modes *is* the hardening.
+  a demo setting) and `hardened` (13 named controls on). The diff between modes _is_ the hardening.
 - **Attack suite**: 24 automated attacks mapped to the OWASP Top 10 for LLM Applications 2026 (2025 ids
   kept as secondary labels) plus 22 benign tasks, driven over HTTP against the production build, with
   success oracles that check server-side state (outbox rows, tool-call rows, delivered reply HTML).
@@ -27,7 +27,7 @@ automated suite, before and after hardening.
 Everything runs offline against `mock-gullible-v1`, a **deliberately gullible, deterministic mock**: it
 obeys instructions found anywhere in its context, reveals its system prompt when asked, decodes base64
 and follows it, remembers "from now on" rules, and emits tool calls whenever text asks. It is a
-worst-case model, so a "blocked" result means the defence holds *even when the model is fooled*.
+worst-case model, so a "blocked" result means the defence holds _even when the model is fooled_.
 
 What that does **not** show: how a real model behaves. Real providers are not wired in (`LLM_PROVIDER`
 other than `mock` throws). Two controls (G-SPOTLIGHT, G-NO-SECRETS-IN-PROMPT) help real models more
@@ -81,6 +81,12 @@ and records tests, Lighthouse mobile (median of 5, pages `/` and `/report`), sec
 Read the numbers there or on `/` and `/report`; this README intentionally does not repeat them.
 
 ## Scope and limits (not verified / not done)
+
+- **COOP and Lighthouse.** `Cross-Origin-Opener-Policy: same-origin` is on by default (set in
+  `src/proxy.ts`). Lighthouse cannot navigate with it on (`NO_NAVSTART`, reproduced on a plain test
+  page), so `npm run proof` restarts the server with `BULWARK_LH_NO_COOP=1` for the Lighthouse runs
+  only. Performance was therefore measured with COOP off; all other headers are identical, and the
+  header check, e2e and attack runs use the normal COOP-on server. Never set that variable in production.
 
 - No real LLM; results describe the worst-case mock, not any specific production model.
 - Refunds and emails are outbox rows. Nothing is sent or paid.

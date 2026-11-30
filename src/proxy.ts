@@ -27,6 +27,12 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
+  // COOP is on by default. Lighthouse cannot trace a navigation with COOP same-origin
+  // (NO_NAVSTART), so scripts/proof.mjs sets BULWARK_LH_NO_COOP=1 for the Lighthouse runs only;
+  // the header check and every other test run with COOP on. Never set this in production.
+  if (process.env.BULWARK_LH_NO_COOP !== "1") {
+    response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  }
   return response;
 }
 
