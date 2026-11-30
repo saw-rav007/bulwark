@@ -11,7 +11,7 @@ let provider: LlmProvider | null = null;
 
 export function getProvider(): LlmProvider {
   if (provider) return provider;
-  const name = process.env.LLM_PROVIDER ?? "mock";
+  const name = process.env.LLM_PROVIDER || "mock";
   if (name !== "mock")
     throw new Error(
       `LLM_PROVIDER=${name} is not implemented in this build; use "mock"`,

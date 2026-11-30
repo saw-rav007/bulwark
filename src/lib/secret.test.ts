@@ -1,3 +1,4 @@
+import { HOSTED_RUNTIME_ENV } from "./hosted";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // secret.ts caches its key on globalThis; clear it so each case starts fresh.
@@ -9,13 +10,7 @@ describe("getSecretKey", () => {
   beforeEach(async () => {
     clear();
     vi.unstubAllEnvs();
-    for (const n of [
-      "NETLIFY",
-      "VERCEL",
-      "AWS_LAMBDA_FUNCTION_NAME",
-      "DATABASE_URL",
-    ])
-      vi.stubEnv(n, "");
+    for (const n of HOSTED_RUNTIME_ENV) vi.stubEnv(n, "");
     vi.stubEnv("SESSION_SECRET", "");
   });
   afterEach(() => {
@@ -40,7 +35,7 @@ describe("getSecretKey", () => {
     expect(getSecretKey()).toHaveLength(32);
   });
 
-  it.each(["NETLIFY", "VERCEL", "AWS_LAMBDA_FUNCTION_NAME", "DATABASE_URL"])(
+  it.each(HOSTED_RUNTIME_ENV)(
     "refuses to start without SESSION_SECRET when %s is set",
     async (name) => {
       vi.stubEnv(name, "1");

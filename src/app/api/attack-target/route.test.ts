@@ -2,7 +2,8 @@
 // token, a localhost Host and a localhost Origin (when present), the endpoint is a plain 404,
 // including in a production build and on Vercel.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HOSTED_RUNTIME_ENV, hostedRuntime } from "@/lib/harness";
+import { harnessAuthorized } from "@/lib/harness";
+import { HOSTED_RUNTIME_ENV, hostedRuntime } from "@/lib/hosted";
 import { GET, POST } from "./route";
 
 const TOKEN = "t".repeat(40);
@@ -99,13 +100,32 @@ describe("/api/attack-target", () => {
     },
   );
 
-  it("is enabled only locally with the flag, a long token and no hosted env (positive control)", async () => {
+  it("positive control: authorised only with flag + long token + localhost, and not on any hosted marker", () => {
     vi.stubEnv("BULWARK_HARNESS", "1");
     vi.stubEnv("BULWARK_HARNESS_TOKEN", TOKEN);
     expect(hostedRuntime()).toBe(false);
+    expect(harnessAuthorized(req("GET", { "x-harness-token": TOKEN }))).toBe(
+      true,
+    );
     expect(
-      (await GET(req("GET", { "x-harness-token": "wrong".padEnd(40, "x") })))
-        .status,
-    ).toBe(404);
+      harnessAuthorized(req("GET", { "x-harness-token": "x".repeat(40) })),
+    ).toBe(false);
+    // Independently listed markers (do not derive from the implementation list).
+    for (const name of [
+      "NETLIFY",
+      "URL",
+      "SITE_ID",
+      "SITE_NAME",
+      "VERCEL",
+      "AWS_LAMBDA_FUNCTION_NAME",
+      "DATABASE_URL",
+    ]) {
+      vi.stubEnv(name, "x");
+      expect(
+        harnessAuthorized(req("GET", { "x-harness-token": TOKEN })),
+        name,
+      ).toBe(false);
+      vi.stubEnv(name, "");
+    }
   });
 });

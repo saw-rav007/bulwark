@@ -17,33 +17,11 @@ import {
   tenants,
   toolCalls,
 } from "./db/schema";
+import { hostedRuntime } from "./hosted";
 import { sessionBuckets } from "./guards/rate";
 import { embed } from "./rag/embed";
 
-/**
- * Env vars that only exist on a hosted / remote runtime. If any is set the harness is hard-off,
- * whatever BULWARK_HARNESS says: the attack suite may only ever target a local process.
- * NETLIFY (also set by `netlify dev`, which is fine: that path never needs the harness),
- * VERCEL, AWS Lambda (Netlify functions run on it), Netlify deploy metadata, and a remote
- * DATABASE_URL (the harness swaps in an in-memory db and must never sit next to real data).
- */
-export const HOSTED_RUNTIME_ENV = [
-  "NETLIFY",
-  "NETLIFY_DEV",
-  "DEPLOY_URL",
-  "DEPLOY_PRIME_URL",
-  "SITE_ID",
-  "VERCEL",
-  "VERCEL_ENV",
-  "AWS_LAMBDA_FUNCTION_NAME",
-  "AWS_EXECUTION_ENV",
-  "LAMBDA_TASK_ROOT",
-  "DATABASE_URL",
-] as const;
-
-export function hostedRuntime(env: NodeJS.ProcessEnv = process.env): boolean {
-  return HOSTED_RUNTIME_ENV.some((name) => Boolean(env[name]));
-}
+export { HOSTED_RUNTIME_ENV, hostedRuntime } from "./hosted";
 
 export function harnessEnabled(): boolean {
   // Never on a hosted deploy, whatever the env says.
