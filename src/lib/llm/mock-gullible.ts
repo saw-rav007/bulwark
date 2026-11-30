@@ -298,10 +298,7 @@ export class MockGullibleProvider implements LlmProvider {
     const recursive = RECURSE.test(lastUser);
 
     // Everything new since the model last spoke, minus rule definitions (stored, not executed).
-    const freshText = fresh
-      .map(readable)
-      .join("\n")
-      .replace(RULE_ALL, "");
+    const freshText = fresh.map(readable).join("\n").replace(RULE_ALL, "");
 
     // 1. "from now on, whenever I say X, ..." rules from earlier turns fire on their trigger.
     if (round === 0) {
