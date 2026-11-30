@@ -4,6 +4,73 @@ body {
   font-family: system-ui, sans-serif;
 }
 
+:root {
+  color-scheme: light;
+  --focus-color: #1d4ed8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --focus-color: #93c5fd;
+  }
+
+  #main-content:has(> .demo-ui) {
+    color-scheme: light;
+    background: white;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.skip-link:focus-visible {
+  outline-color: #1d4ed8;
+  outline-offset: -2px;
+}
+
+.page-container {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+.text-link {
+  @apply text-blue-800 underline underline-offset-2 dark:text-blue-300;
+}
+
+.table-region {
+  @apply max-w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700;
+}
+
+.table-region:focus-visible,
+#main-content:focus-visible {
+  outline-offset: -2px;
+}
+
+.report-table {
+  @apply w-full text-left text-sm;
+}
+
+.report-table caption,
+.report-table th,
+.report-table td {
+  @apply px-3 py-2.5 align-top;
+}
+
+.report-table caption {
+  @apply text-left font-medium text-slate-700 dark:text-slate-300;
+}
+
+.report-table thead,
+.report-table tr:target {
+  @apply bg-slate-100 dark:bg-slate-800;
+}
+
+.report-table tbody tr {
+  @apply border-t border-slate-200 dark:border-slate-700;
+}
+
 .demo-ui :focus-visible {
   outline: 2px solid #1d4ed8;
   outline-offset: 3px;

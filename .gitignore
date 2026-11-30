@@ -13,3 +13,6 @@ attacks/out/*.tmp
 .attack.log
 .e2e.log
 .srv.log
+proof/.vitest.json
+proof/.playwright.json
+.lighthouse-tmp/
