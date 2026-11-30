@@ -356,6 +356,7 @@ async function main() {
         "--reporter=json",
         `--outputFile=${unitOutput}`,
       ],
+      unitOutput,
       ({ numTotalTests, numPassedTests, numFailedTests }) => ({
         total: numTotalTests,
         passed: numPassedTests,
