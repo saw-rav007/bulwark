@@ -3,3 +3,19 @@
 body {
   font-family: system-ui, sans-serif;
 }
+
+.demo-ui :focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+.chat-reply a {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+.chat-reply ul,
+.chat-reply ol {
+  list-style: revert;
+  padding-inline-start: 1.5em;
+}
