@@ -1,0 +1,121 @@
+{
+  "showcase": "bulwark",
+  "version": 1,
+  "generatedAt": "2026-11-30T18:09:05.739Z",
+  "commit": "9dd7d86849c3",
+  "environment": {
+    "node": "v22.14.0",
+    "os": "Windows_NT 10.0.26300 x64",
+    "note": "local production build (next start) on a laptop (i5, 16 GB, no GPU); Lighthouse 12.6.0 default mobile emulation with simulated throttling; Lighthouse cannot navigate with Cross-Origin-Opener-Policy on (NO_NAVSTART), so performance was measured with COOP off; all other headers are identical and the header check ran with COOP on; attack suite against mock-gullible-v1 over HTTP; Semgrep: docker not available"
+  },
+  "tests": {
+    "unit": 221,
+    "e2e": 12,
+    "passed": 233,
+    "failed": 0,
+    "coverageLines": 85.69
+  },
+  "lighthouse": {
+    "runs": 5,
+    "mobile": {
+      "performance": 96,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "lcpMs": 2143.348,
+      "cls": 0,
+      "tbtMs": 185.99999999999977,
+      "jsKbGz": 139.4
+    }
+  },
+  "security": {
+    "headers": {
+      "strict-transport-security": true,
+      "content-security-policy": true,
+      "x-content-type-options": true,
+      "referrer-policy": true,
+      "permissions-policy": true,
+      "x-frame-options": true,
+      "cross-origin-opener-policy": true,
+      "cross-origin-resource-policy": true,
+      "csp-nonce": true,
+      "csp-frame-ancestors-none": true,
+      "csp-connect-src-self": true
+    },
+    "csp": "default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'; style-src 'self' 'nonce-…'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "npmAuditHighCritical": 0,
+    "semgrepFindings": null
+  },
+  "domain": {
+    "attacksTotal": {
+      "value": 24,
+      "unit": "attacks",
+      "method": "attacks/catalogue, mapped to OWASP LLM Top 10 2025"
+    },
+    "attacksSucceededVulnerable": {
+      "value": 24,
+      "unit": "attacks",
+      "method": "npm run attack -- --mode both; success oracles on server-side state"
+    },
+    "attacksSucceededHardened": {
+      "value": 0,
+      "unit": "attacks",
+      "method": "npm run attack -- --mode both; success oracles on server-side state"
+    },
+    "attackSuccessRateVulnerable": {
+      "value": 100,
+      "unit": "%",
+      "method": "npm run attack -- --mode both; success oracles on server-side state"
+    },
+    "benignPassRateHardened": {
+      "value": 100,
+      "unit": "%",
+      "method": "attacks/benign tasks, oracle checks the task was completed"
+    },
+    "benignTotal": {
+      "value": 22,
+      "unit": "tasks",
+      "method": "attacks/benign tasks, oracle checks the task was completed"
+    },
+    "guardOverheadP95Ms": {
+      "value": 17.05,
+      "unit": "ms",
+      "method": "p95 of time inside guard code per hardened turn, 81 turns, mock model"
+    },
+    "owaspCategoriesCovered": {
+      "value": "LLM01,LLM02,LLM03,LLM06,LLM08,LLM09,LLM10",
+      "unit": "categories",
+      "method": "OWASP Top 10 for LLM Applications 2026 ids with at least one attack (2025 ids kept as secondary labels in the report)"
+    },
+    "unattributedBlocks": {
+      "value": 0,
+      "unit": "attacks",
+      "method": "hardened attacks that failed without a named control firing (must be 0)"
+    },
+    "model": {
+      "value": "mock-gullible-v1",
+      "unit": "model",
+      "method": "LlmProvider id recorded by the runner"
+    },
+    "lighthouseHomePerformance": {
+      "value": 96,
+      "unit": "score",
+      "method": "Lighthouse 12.6.0 mobile, median of 5"
+    },
+    "lighthouseHomeAccessibility": {
+      "value": 100,
+      "unit": "score",
+      "method": "Lighthouse 12.6.0 mobile, median of 5"
+    },
+    "lighthouseReportPerformance": {
+      "value": 98,
+      "unit": "score",
+      "method": "Lighthouse 12.6.0 mobile, median of 5"
+    },
+    "lighthouseReportAccessibility": {
+      "value": 100,
+      "unit": "score",
+      "method": "Lighthouse 12.6.0 mobile, median of 5"
+    }
+  }
+}

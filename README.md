@@ -94,4 +94,6 @@ Read the numbers there or on `/` and `/report`; this README intentionally does n
   records `null` with the reason.
 - The harness endpoint (`/api/attack-target`) is 404 unless started locally with `BULWARK_HARNESS=1`, a
   per-run token and a localhost Host/Origin, and is hard-off when `VERCEL` is set.
-- Semgrep findings, if any, are triaged below after the proof run.
+- **Semgrep did not run** for the committed proof: Docker Desktop was not running on the build machine, so
+  `semgrepFindings` is `null` with the reason recorded in `proof/proof.json`. To fill it in, start Docker
+  Desktop and rerun `npm run proof`; any finding must be fixed or triaged here before this counts as met.
