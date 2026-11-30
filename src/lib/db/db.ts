@@ -4,33 +4,63 @@ import { PGlite } from "@electric-sql/pglite";
 import { neon } from "@neondatabase/serverless";
 import { drizzle as drizzleNeon } from "drizzle-orm/neon-http";
 import { drizzle as drizzlePGlite } from "drizzle-orm/pglite";
-import * as schema from "./schema";
+import { migrateDb } from "./migrate";
+import { schema } from "./schema";
+import { seed } from "./seed";
 
-type Db =
+export type Db =
   | ReturnType<typeof drizzleNeon<typeof schema>>
   | ReturnType<typeof drizzlePGlite<typeof schema>>;
 
-let db: Db | undefined;
+let cachedDb: Promise<Db> | undefined;
 
-export function getDb(): Db {
-  if (db) {
-    return db;
+export function getDb(): Promise<Db> {
+  if (!cachedDb) {
+    const initializing = initializeDb().catch((error: unknown) => {
+      if (cachedDb === initializing) cachedDb = undefined;
+      throw error;
+    });
+    cachedDb = initializing;
   }
+  return cachedDb;
+}
 
+export function setDb(db: Db): void {
+  cachedDb = Promise.resolve(db);
+}
+
+async function initializeDb(): Promise<Db> {
   const { DATABASE_URL, PGLITE_DIR } = process.env;
 
   if (DATABASE_URL) {
-    db = drizzleNeon(neon(DATABASE_URL), { schema });
-  } else {
-    const dataDir = PGLITE_DIR || ".data/pglite";
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- The directory comes from server configuration.
-    mkdirSync(dirname(dataDir), { recursive: true });
-    db = drizzlePGlite(new PGlite(dataDir), { schema });
+    const db = drizzleNeon(neon(DATABASE_URL), { schema });
+    await migrateDb(db);
+    await seed(db);
+    return db;
   }
 
-  return db;
+  const dataDir = PGLITE_DIR || ".data/pglite";
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- The directory comes from server configuration.
+  mkdirSync(dirname(dataDir), { recursive: true });
+  return initializePGlite(new PGlite(dataDir), true);
+}
+
+async function initializePGlite(client: PGlite, seeded: boolean) {
+  const db = drizzlePGlite(client, { schema });
+  try {
+    await migrateDb(db);
+    if (seeded) await seed(db);
+    return db;
+  } catch (error) {
+    await client.close();
+    throw error;
+  }
 }
 
 export function createMemoryDb() {
-  return drizzlePGlite(new PGlite(), { schema });
+  return initializePGlite(new PGlite(), false);
+}
+
+export function createSeededMemoryDb() {
+  return initializePGlite(new PGlite(), true);
 }
