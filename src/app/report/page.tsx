@@ -371,12 +371,14 @@ export default function ReportPage() {
           Web security checks
         </h2>
         {proof ? (
-          <WebChecks security={proof.security} />
-          <p className="mt-3 max-w-prose text-sm text-slate-600 dark:text-slate-300">
-            Lighthouse can&apos;t navigate with COOP on (NO_NAVSTART), so
-            performance was measured with COOP off; all other headers are
-            identical. The header check above ran with COOP on.
-          </p>
+          <>
+            <WebChecks security={proof.security} />
+            <p className="mt-3 max-w-prose text-sm text-slate-600 dark:text-slate-300">
+              Lighthouse can&apos;t navigate with COOP on (NO_NAVSTART), so
+              performance was measured with COOP off; all other headers are
+              identical. The header check above ran with COOP on.
+            </p>
+          </>
         ) : (
           <p className="text-sm text-slate-600 dark:text-slate-300">
             Proof unavailable. Run <code>npm run proof</code> to record web
