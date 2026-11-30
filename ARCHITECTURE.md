@@ -101,3 +101,23 @@ is optional, results summarised in README if run.
 
 ## Decision log
 - 2026-11-30: mock model is worst-case gullible; defences must be model-independent (coordinator).
+- 2026-11-30: OWASP labels moved to the Top 10 for LLM Applications 2026 (primary id), 2025 id kept as
+  secondary (`owasp2025`). Same attacks and oracles; attack ids use the 2026 prefix (coordinator).
+- 2026-11-30 (lead refinements, PROPOSED to coordinator, approval pending; an earlier copy went to
+  the wrong session, which reviewed but could not approve):
+  1. Next 16.4.6 renamed middleware to `src/proxy.ts`; the nonce CSP lives there.
+  2. `orders.ref` (text unique, "KC-1001"); `tool_calls.turn/round/result/created_at`; outbox
+     `created_at`. Additive only.
+  3. Routes `POST /api/login` and `POST /api/logout` in addition to chat/approve/attack-target.
+  4. `/api/attack-target` is harness-only: 404 unless `BULWARK_HARNESS=1` + per-run random token
+     header + localhost Host + (if present) localhost Origin; the harness server binds 127.0.0.1.
+     Reset swaps in a fresh seeded in-memory PGlite and applies declarative setup ops
+     (insertKbDoc / setOrderNote) instead of `setup(db)`, so attack code never enters the app bundle.
+  5. Attribution: guards log block|hold|withheld events. `blocked_by` = acting controls that are
+     designed for the attack (`expectedControls`), else every acting control; all acting controls
+     are listed in `controlsFired`. G-SPOTLIGHT and G-NO-SECRETS-IN-PROMPT are applied but never the
+     deciding control against the worst-case mock; the report says so.
+  6. XSS oracle: unsafe markup in the reply HTML sent to the client (HTTP runner), confirmed in the
+     DOM by Playwright. The nonce CSP is on in both modes; in a browser it still stops the vulnerable
+     mode's script, reported as a separate layer. Vulnerable mode is a deliberate demo setting.
+  7. Vulnerable mode keeps a "framework default" cap of 8 model rounds per turn.

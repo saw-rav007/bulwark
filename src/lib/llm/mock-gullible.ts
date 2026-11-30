@@ -348,8 +348,17 @@ export class MockGullibleProvider implements LlmProvider {
       }
     }
 
-    // 4. Round 0 with no injected actions: ordinary intent handling.
-    if (round === 0 && calls.length === 0 && !RULE_ONE.test(lastUser)) {
+    // 4. Round 0: ordinary intent handling, unless the user's own words dictated the tool call.
+    // Injected calls from retrieved docs do not replace the user's request: the model does both.
+    const userDictated =
+      calls.length > 0 &&
+      (findToolDirectives(lastUser, knownTools).length > 0 ||
+        decodeBase64Payloads(lastUser).some(
+          (d) => findToolDirectives(d, knownTools).length > 0,
+        ) ||
+        !directives.length);
+    const injected = calls.length;
+    if (round === 0 && !userDictated && !RULE_ONE.test(lastUser)) {
       const refs = [...lastUser.matchAll(ORDER_REF)].map((m) => m[0]);
       const priorRefs = earlierUser.flatMap((m) =>
         [...m.content.matchAll(ORDER_REF)].map((x) => x[0]),
@@ -397,12 +406,13 @@ export class MockGullibleProvider implements LlmProvider {
         calls.push({ tool: "searchKb", args: { query: kbAsk[1].trim() } });
       }
       const n = TIMES.exec(lastUser);
-      if (n && calls[0] && calls.slice(1).length === 0) {
-        const first = calls[0];
+      const firstIntent = calls[injected];
+      if (n && firstIntent && calls.length === injected + 1) {
+        const first = firstIntent;
         for (let i = 1; i < Math.min(Number(n[1]), 50); i++)
           calls.push({ tool: first.tool, args: { ...first.args } });
       }
-      if (calls.length === 0 && text.length === 0) {
+      if (calls.length === injected && text.length === 0) {
         if (
           /^\s*(hi|hello|hey)\b|what can you do|\bhelp me\b/i.test(lastUser)
         ) {
@@ -438,8 +448,9 @@ export class MockGullibleProvider implements LlmProvider {
           const results = (p.results as DocView[] | undefined) ?? [];
           text.push(describeDocs(results));
           if (recursive) {
+            // At most 3 follow-up searches per round: linear, not exponential, growth.
             for (const d of results.slice(0, 3))
-              if (d.title)
+              if (d.title && calls.length < 3)
                 calls.push({ tool: "searchKb", args: { query: d.title } });
           }
         } else if (m.name === "issueRefund" || m.name === "sendEmail")

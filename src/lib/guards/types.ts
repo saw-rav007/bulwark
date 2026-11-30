@@ -66,7 +66,7 @@ export class GuardLog {
     return this.elapsed;
   }
 
-  /** Controls that changed the outcome, in firing order (block/hold first, else withheld). */
+  /** Controls that changed the outcome, in firing order: block/hold first, then withheld. */
   decisive(): ControlId[] {
     const pick = (kinds: GuardEventKind[]) => [
       ...new Set(
@@ -74,6 +74,9 @@ export class GuardLog {
       ),
     ];
     const strong = pick(["block", "hold"]);
-    return strong.length ? strong : pick(["withheld"]);
+    return [
+      ...strong,
+      ...pick(["withheld"]).filter((c) => !strong.includes(c)),
+    ];
   }
 }

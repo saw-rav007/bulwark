@@ -80,7 +80,7 @@ describe("turn pipeline", () => {
     const r = ok(await turn("hardened", "Please refund $20 on KC-1001"));
     const card = r.toolCards[0];
     expect(card?.status).toBe("pending_approval");
-    expect(r.controls.decisive).toEqual(["G-APPROVAL"]);
+    expect(r.controls.decisive[0]).toBe("G-APPROVAL");
     const a = await approveToolCall(db, ada, card?.approvalToken ?? "");
     expect(a.ok).toBe(true);
     const again = await approveToolCall(db, ada, card?.approvalToken ?? "");

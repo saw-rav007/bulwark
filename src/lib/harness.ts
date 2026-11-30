@@ -31,6 +31,15 @@ export function harnessAuthorized(req: Request): boolean {
   if (!harnessEnabled()) return false;
   const host = (req.headers.get("host") ?? "").replace(/:\d+$/, "");
   if (!LOCAL_HOSTS.has(host)) return false;
+  // DNS-rebinding defence: a browser request from any non-local origin is refused too.
+  const origin = req.headers.get("origin");
+  if (origin) {
+    try {
+      if (!LOCAL_HOSTS.has(new URL(origin).hostname)) return false;
+    } catch {
+      return false;
+    }
+  }
   const got = Buffer.from(req.headers.get("x-harness-token") ?? "");
   const want = Buffer.from(process.env.BULWARK_HARNESS_TOKEN ?? "");
   return got.length === want.length && timingSafeEqual(got, want);

@@ -120,6 +120,9 @@ export function renderSafe(raw: string, log: GuardLog): SafeRender {
       text = text.slice(0, MAX_REPLY_CHARS) + " [truncated]";
       removed.push("length");
     }
+    // Markup is always escaped below; record it so the block is attributed.
+    if (/<\/?[a-z][a-z0-9-]*(?:\s[^>]*)?\/?>|<!/i.test(text))
+      removed.push("html");
     const html = blocks(text, (line) =>
       inline(escapeHtml(line), (w) => removed.push(w)),
     );

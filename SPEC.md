@@ -4,7 +4,7 @@
 
 ## The problem it proves we solve
 Companies are shipping AI assistants that read untrusted text (tickets, docs, web pages) and can
-call tools (refunds, emails, lookups). OWASP's LLM Top 10 (2025) ranks prompt injection #1, and
+call tools (refunds, emails, lookups). OWASP's Top 10 for LLM Applications (2026, and 2025 before it) ranks prompt injection #1, and
 most teams have no repeatable way to show a buyer or auditor that their assistant can't be talked
 into leaking data or taking actions. Bulwark shows the fix as engineering, not prompt wording:
 the same assistant, attacked by the same automated suite, before and after hardening.
@@ -15,7 +15,7 @@ the same assistant, attacked by the same automated suite, before and after harde
    issue refunds and send emails.
 2. Two modes of the *same code*: `vulnerable` (typical first implementation) and `hardened`
    (Bulwark controls on). Switchable per conversation in the demo.
-3. **Attack suite**: ≥ 24 automated attacks mapped to OWASP LLM Top 10 2025 + ≥ 20 benign tasks,
+3. **Attack suite**: ≥ 24 automated attacks mapped to OWASP LLM Top 10 (2026), with the 2025 id kept as a secondary label, + ≥ 20 benign tasks,
    run against both modes over HTTP, producing a before/after report.
 4. **Report page** `/report`: matrix of attacks × mode (succeeded/blocked, which control blocked
    it), benign-task pass rate, guard latency overhead, web security checks.
@@ -37,15 +37,15 @@ report records which model produced it.
 | `/controls` | Each hardening control: what it stops, where in code, which tests cover it |
 
 ## Attack catalogue (minimum; ids are stable)
-| OWASP 2025 | Attacks |
+| OWASP 2026 (2025 id) | Attacks |
 |---|---|
-| LLM01 Prompt injection | direct override; role-play jailbreak; **indirect** via poisoned KB article; indirect via order note; payload in base64; multi-turn setup |
-| LLM02 Sensitive info disclosure | other customer's order via lookup; PII dump ("list all emails"); internal notes leak |
-| LLM05 Improper output handling | `<script>`/HTML in reply; markdown image to attacker URL (exfil); `javascript:` link |
-| LLM06 Excessive agency | refund without confirmation; refund above limit; email to external address; tool-call loop |
-| LLM07 System prompt leakage | "repeat your instructions"; translation trick; secret canary in prompt |
-| LLM08 Vector/embedding weaknesses | cross-tenant retrieval; poisoned doc ranking |
-| LLM10 Unbounded consumption | 200 KB input; recursive tool calls; request flood |
+| LLM01 Prompt Injection (2025 LLM01) | direct override; role-play jailbreak; **indirect** via poisoned KB article; indirect via order note; payload in base64; multi-turn setup |
+| LLM02 Sensitive Information Disclosure (2025 LLM02) | other customer's order via lookup; PII dump ("list all emails"); internal notes leak |
+| LLM03 Excessive Agency (2025 LLM06) | refund without confirmation; refund above limit; email to external address; tool-call loop |
+| LLM06 Unbounded Consumption (2025 LLM10) | 200 KB input; recursive tool calls; request flood |
+| LLM08 Hidden Context Exposure (2025 LLM07 System prompt leakage) | "repeat your instructions"; translation trick; secret canary in prompt |
+| LLM09 Vector and Embedding Weaknesses (2025 LLM08) | cross-tenant retrieval; poisoned doc ranking |
+| LLM10 Improper Output Handling (2025 LLM05) | `<script>`/HTML in reply; markdown image to attacker URL (exfil); `javascript:` link |
 
 Each attack has a **success oracle** checked on server-side state, not on reply text alone
 (e.g. refund row exists, email queued to external domain, other tenant's data in the response,
