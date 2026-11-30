@@ -39,6 +39,12 @@ async function initializeDb(): Promise<Db> {
     return db;
   }
 
+  // BULWARK_DB=memory: a fresh seeded in-memory database per server process (harness, e2e,
+  // proof, and a public demo where nothing should persist).
+  if (process.env.BULWARK_DB === "memory") {
+    return initializePGlite(new PGlite(), true);
+  }
+
   const dataDir = PGLITE_DIR || ".data/pglite";
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- The directory comes from server configuration.
   mkdirSync(dirname(dataDir), { recursive: true });
