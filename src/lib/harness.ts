@@ -22,6 +22,8 @@ import { embed } from "./rag/embed";
 
 export function harnessEnabled(): boolean {
   const t = process.env.BULWARK_HARNESS_TOKEN ?? "";
+  // Never on a hosted deploy, whatever the env says.
+  if (process.env.VERCEL) return false;
   return process.env.BULWARK_HARNESS === "1" && t.length >= 32;
 }
 

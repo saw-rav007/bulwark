@@ -103,8 +103,11 @@ is optional, results summarised in README if run.
 - 2026-11-30: mock model is worst-case gullible; defences must be model-independent (coordinator).
 - 2026-11-30: OWASP labels moved to the Top 10 for LLM Applications 2026 (primary id), 2025 id kept as
   secondary (`owasp2025`). Same attacks and oracles; attack ids use the 2026 prefix (coordinator).
-- 2026-11-30 (lead refinements, PROPOSED to coordinator, approval pending; an earlier copy went to
-  the wrong session, which reviewed but could not approve):
+- 2026-11-30 lead refinements, APPROVED by coordinator 2026-11-30 (an earlier copy went to the
+  wrong session, which reviewed but could not approve). Coordinator notes: (4) unit-test that the
+  harness endpoint 404s when BULWARK_HARNESS is unset and in production builds; (5) keep
+  controlsFired visible next to blocked_by; (6) report XSS as two layers, "markup reached DOM"
+  (app level) and "script executed" (CSP), and never count a CSP save as an app-level block.
   1. Next 16.4.6 renamed middleware to `src/proxy.ts`; the nonce CSP lives there.
   2. `orders.ref` (text unique, "KC-1001"); `tool_calls.turn/round/result/created_at`; outbox
      `created_at`. Additive only.
