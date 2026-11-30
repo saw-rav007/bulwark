@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import Link from "next/link";
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -10,7 +12,23 @@ const pages = [
   { href: "/controls", label: "Controls" },
 ];
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export const metadata: Metadata = {
+  title: {
+    default: "Bulwark: AI assistant attacked before and after hardening",
+    template: "%s | Bulwark",
+  },
+  description:
+    "Concept build by Shipwright Labs: a support assistant attacked by an automated OWASP LLM Top 10 suite, before and after hardening.",
+};
+
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  // Reading request headers makes every page render per request, so Next can stamp the
+  // per-request CSP nonce (set in src/proxy.ts) on its scripts. Static pages could not carry one.
+  await headers();
   return (
     <html lang="en">
       <body>

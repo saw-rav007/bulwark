@@ -9,3 +9,7 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 attacks/out/*.tmp
+.build.log
+.attack.log
+.e2e.log
+.srv.log

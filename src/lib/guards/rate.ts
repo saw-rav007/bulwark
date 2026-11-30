@@ -37,7 +37,9 @@ export class TokenBuckets {
   }
 }
 
-export const sessionBuckets = new TokenBuckets();
+const g = globalThis as unknown as { __bulwarkBuckets?: TokenBuckets };
+/** Process-wide buckets, shared across the module copies Next loads. */
+export const sessionBuckets = (g.__bulwarkBuckets ??= new TokenBuckets());
 
 export type RateCheck =
   { ok: true } | { ok: false; status: 429; reason: string };

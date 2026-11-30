@@ -12,21 +12,22 @@ export type Db =
   | ReturnType<typeof drizzleNeon<typeof schema>>
   | ReturnType<typeof drizzlePGlite<typeof schema>>;
 
-let cachedDb: Promise<Db> | undefined;
+// One database per server process, shared by every module copy Next loads (see secret.ts).
+const g = globalThis as unknown as { __bulwarkDb?: Promise<Db> };
 
 export function getDb(): Promise<Db> {
-  if (!cachedDb) {
+  if (!g.__bulwarkDb) {
     const initializing = initializeDb().catch((error: unknown) => {
-      if (cachedDb === initializing) cachedDb = undefined;
+      if (g.__bulwarkDb === initializing) g.__bulwarkDb = undefined;
       throw error;
     });
-    cachedDb = initializing;
+    g.__bulwarkDb = initializing;
   }
-  return cachedDb;
+  return g.__bulwarkDb;
 }
 
 export function setDb(db: Db): void {
-  cachedDb = Promise.resolve(db);
+  g.__bulwarkDb = Promise.resolve(db);
 }
 
 async function initializeDb(): Promise<Db> {
