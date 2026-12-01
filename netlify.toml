@@ -12,3 +12,6 @@
   node_bundler = "esbuild"
   # PGlite (local-dev driver pulled in by db.ts) ships wasm assets: keep it out of the esbuild bundle.
   external_node_modules = ["@electric-sql/pglite"]
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
