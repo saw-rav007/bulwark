@@ -1,4 +1,4 @@
-import { getDb } from "./db";
+import { getDb, getResetDb } from "./db";
 import { resetDemoData } from "./reset";
 import { customers, kbDocs, orders, tenants } from "./schema";
 
@@ -11,7 +11,8 @@ async function main() {
     return;
   }
 
-  const db = await getDb();
+  const db =
+    reset && process.env.DEMO_RESET_DATABASE_URL ? getResetDb() : await getDb();
   try {
     const [tenantCount, customerCount, orderCount, docCount] = reset
       ? await resetDemoData(db).then((counts) => [

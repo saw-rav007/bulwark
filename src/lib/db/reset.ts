@@ -18,16 +18,23 @@ export async function resetDemoData(
   // Wrong-database guard: with a remote DATABASE_URL the operator must also name the host of the
   // DEMO database in BULWARK_RESET_DB_HOST. Pasting a production URL by mistake then fails here
   // instead of wiping it. (PGlite, with no DATABASE_URL, is always local demo data.)
-  if (env.DATABASE_URL) {
+  const resetUrl = env.DEMO_RESET_DATABASE_URL || env.DATABASE_URL;
+  if (resetUrl) {
     let host = "";
     try {
-      host = new URL(env.DATABASE_URL).hostname;
+      host = new URL(resetUrl).hostname;
     } catch {
       /* unparseable URL: refuse below */
     }
-    if (!host || env.BULWARK_RESET_DB_HOST !== host) {
+    // Neon pooled and direct hosts differ only by "-pooler"; treat them as the same database.
+    const norm = (h: string) => h.replace("-pooler", "");
+    if (
+      !host ||
+      !env.BULWARK_RESET_DB_HOST ||
+      norm(env.BULWARK_RESET_DB_HOST) !== norm(host)
+    ) {
       throw new Error(
-        "resetDemoData refused: BULWARK_RESET_DB_HOST must equal the DATABASE_URL host",
+        "resetDemoData refused: BULWARK_RESET_DB_HOST must equal the reset database host",
       );
     }
   }

@@ -6,24 +6,67 @@
   "neon": {
     "region": "aws-us-east-2",
     "database": "bulwark",
-    "roles": [{ "name": "bulwark_owner", "kind": "owner" }]
+    "roles": [
+      {
+        "name": "bulwark_owner",
+        "kind": "owner"
+      },
+      {
+        "name": "bulwark_app",
+        "kind": "app"
+      }
+    ]
   },
   "env": [
-    { "key": "DEMO_MODE", "value": "1" },
-    { "key": "LLM_PROVIDER", "value": "mock" },
-    { "key": "DATABASE_URL", "from": "neon:bulwark_owner:pooled" },
-    { "key": "BULWARK_RESET_DB_HOST", "from": "neon:host" },
-    { "key": "SESSION_SECRET", "from": "random:hex:32" }
+    {
+      "key": "DEMO_MODE",
+      "value": "1"
+    },
+    {
+      "key": "LLM_PROVIDER",
+      "value": "mock"
+    },
+    {
+      "key": "BULWARK_SKIP_MIGRATE",
+      "value": "1"
+    },
+    {
+      "key": "DATABASE_URL",
+      "from": "neon:bulwark_app:pooled"
+    },
+    {
+      "key": "DEMO_RESET_DATABASE_URL",
+      "from": "neon:bulwark_owner:direct"
+    },
+    {
+      "key": "BULWARK_RESET_DB_HOST",
+      "from": "neon:host"
+    },
+    {
+      "key": "SESSION_SECRET",
+      "from": "random:hex:32"
+    }
   ],
   "setup": [
     {
       "run": "npm run seed",
       "env": {
-        "DATABASE_URL": "neon:bulwark_owner:pooled",
-        "BULWARK_RESET_DB_HOST": "neon:host"
+        "DATABASE_URL": "neon:bulwark_owner:direct"
+      }
+    },
+    {
+      "run": "npm run db:grant",
+      "env": {
+        "DATABASE_URL": "neon:bulwark_owner:direct",
+        "BULWARK_APP_ROLE": "bulwark_app"
       }
     }
   ],
-  "smoke": ["/", "/report", "/controls", "/login"],
+  "smoke": [
+    "/",
+    "/report",
+    "/controls",
+    "/login"
+  ],
   "toolbar": "off"
 }

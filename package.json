@@ -13,6 +13,7 @@
     "test": "vitest run",
     "e2e": "node ../_tools/heavy-lock.mjs -- playwright test",
     "seed": "tsx src/lib/db/seed-cli.ts",
+    "db:grant": "tsx scripts/grant.ts",
     "proof": "node ../_tools/heavy-lock.mjs -- node scripts/proof.mjs",
     "attack": "tsx attacks/cli.ts",
     "checks": "node scripts/checks.mjs"

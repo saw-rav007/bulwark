@@ -26,6 +26,13 @@ export function getDb(): Promise<Db> {
   return g.__bulwarkDb;
 }
 
+// Owner-role connection used only by the nightly reset (TRUNCATE needs ownership). No migration.
+export function getResetDb(): Db {
+  const url = process.env.DEMO_RESET_DATABASE_URL || process.env.DATABASE_URL;
+  if (!url) throw new Error("no reset database configured");
+  return drizzleNeon(neon(url), { schema });
+}
+
 export function setDb(db: Db): void {
   g.__bulwarkDb = Promise.resolve(db);
 }
@@ -35,7 +42,9 @@ async function initializeDb(): Promise<Db> {
 
   if (DATABASE_URL) {
     const db = drizzleNeon(neon(DATABASE_URL), { schema });
-    await migrateDb(db);
+    // The restricted runtime role cannot create tables: migrations run with the owner role in the
+    // provisioning setup (`npm run seed`), and BULWARK_SKIP_MIGRATE=1 skips them at runtime.
+    if (process.env.BULWARK_SKIP_MIGRATE !== "1") await migrateDb(db);
     await seed(db);
     return db;
   }

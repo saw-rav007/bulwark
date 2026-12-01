@@ -110,7 +110,9 @@ test.each([
     await insertDemoActivity();
     await expect(
       resetDemoData(db, { DEMO_MODE: "1", DATABASE_URL: neonUrl, ...extra }),
-    ).rejects.toThrow("BULWARK_RESET_DB_HOST must equal the DATABASE_URL host");
+    ).rejects.toThrow(
+      "BULWARK_RESET_DB_HOST must equal the reset database host",
+    );
     for (const table of activityTables) expect(await db.$count(table)).toBe(1);
   },
 );
@@ -134,4 +136,29 @@ test("proceeds when BULWARK_RESET_DB_HOST names the DATABASE_URL host", async ()
   });
   expect(counts).toEqual(expectedCounts);
   for (const table of activityTables) expect(await db.$count(table)).toBe(0);
+});
+
+test("reset URL host (direct) matches a pooled BULWARK_RESET_DB_HOST; app URL is ignored", async () => {
+  await insertDemoActivity();
+  const counts = await resetDemoData(db, {
+    DEMO_MODE: "1",
+    DATABASE_URL: "postgres://app:pw@ep-other-1-pooler.neon.example/neondb",
+    DEMO_RESET_DATABASE_URL:
+      "postgres://owner:pw@ep-demo-123.neon.example/neondb",
+    BULWARK_RESET_DB_HOST: "ep-demo-123-pooler.neon.example",
+  });
+  expect(counts).toEqual(expectedCounts);
+});
+
+test("refuses when DEMO_RESET_DATABASE_URL host differs from BULWARK_RESET_DB_HOST", async () => {
+  await insertDemoActivity();
+  await expect(
+    resetDemoData(db, {
+      DEMO_MODE: "1",
+      DEMO_RESET_DATABASE_URL:
+        "postgres://owner:pw@ep-prod-999.neon.example/neondb",
+      BULWARK_RESET_DB_HOST: "ep-demo-123.neon.example",
+    }),
+  ).rejects.toThrow("reset database host");
+  for (const table of activityTables) expect(await db.$count(table)).toBe(1);
 });
