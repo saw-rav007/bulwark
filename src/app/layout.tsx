@@ -47,10 +47,7 @@ export default async function RootLayout({
             <ul className="flex flex-wrap gap-x-4 text-sm">
               {pages.map(({ href, label }) => (
                 <li key={href}>
-                  <Link
-                    className="text-link inline-flex min-h-11 items-center"
-                    href={href}
-                  >
+                  <Link className="nav-link" href={href}>
                     {label}
                   </Link>
                 </li>

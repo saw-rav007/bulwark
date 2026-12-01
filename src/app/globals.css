@@ -7,12 +7,14 @@ body {
 :root {
   color-scheme: light;
   --focus-color: #1d4ed8;
+  --focus-halo: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --focus-color: #93c5fd;
+    --focus-color: #fde047;
+    --focus-halo: #000000;
   }
 
   #main-content:has(> .demo-ui) {
@@ -22,13 +24,16 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus-color);
+  /* Two-tone ring: bright outline plus a contrasting halo, so it reads on any background. */
+  outline: 3px solid var(--focus-color);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-halo);
 }
 
 .skip-link:focus-visible {
   outline-color: #1d4ed8;
   outline-offset: -2px;
+  box-shadow: none;
 }
 
 .page-container {
@@ -46,6 +51,7 @@ body {
 .table-region:focus-visible,
 #main-content:focus-visible {
   outline-offset: -2px;
+  box-shadow: none;
 }
 
 .report-table {
@@ -72,8 +78,19 @@ body {
 }
 
 .demo-ui :focus-visible {
-  outline: 2px solid #1d4ed8;
+  /* The demo area is always light, even in dark mode. */
+  outline: 3px solid #1d4ed8;
   outline-offset: 3px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.nav-link {
+  @apply inline-flex min-h-11 items-center rounded-sm px-1 font-medium text-slate-800 no-underline dark:text-slate-100;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  @apply underline underline-offset-4;
 }
 
 .chat-reply a {
