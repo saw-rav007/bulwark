@@ -16,12 +16,16 @@ const statements = [
   `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${role}`,
   `GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${role}`,
 ];
-try {
-  for (const statement of statements) await sql.query(statement);
-  console.log(`Granted least-privilege DML to ${role}.`);
-} catch {
-  console.error(
-    "db:grant failed. Check the owner connection and that tables exist (run npm run seed first).",
-  );
-  process.exit(1);
+async function main() {
+  try {
+    for (const statement of statements) await sql.query(statement);
+    console.log(`Granted least-privilege DML to ${role}.`);
+  } catch {
+    console.error(
+      "db:grant failed. Check the owner connection and that tables exist (run npm run seed first).",
+    );
+    process.exit(1);
+  }
 }
+
+void main();
