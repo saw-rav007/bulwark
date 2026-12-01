@@ -2,7 +2,7 @@
   "showcase": "bulwark",
   "version": 1,
   "generatedAt": "2026-11-30T18:09:05.739Z",
-  "commit": "9dd7d86849c3",
+  "commit": "3b145bf4c302",
   "environment": {
     "node": "v22.14.0",
     "os": "Windows_NT 10.0.26300 x64",
